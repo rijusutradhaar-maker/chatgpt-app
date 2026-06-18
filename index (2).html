@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="hi" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChatGPT - Ultimate Gemini Edition</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+        }
+    </script>
+    <!-- FontAwesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Marked.js for Code & Markdown formatting -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <style>
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .dark ::-webkit-scrollbar-thumb {
+            background: #424242;
+            border-radius: 99px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #c1c1c1;
+            border-radius: 99px;
+        }
+        /* Markdown formatting styles */
+        .prose pre {
+            background-color: #0d0d0d;
+            padding: 14px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 10px 0;
+            border: 1px solid #2f2f2f;
+        }
+        .dark .prose pre {
+            border-color: #2f2f2f;
+        }
+        .prose code {
+            font-family: 'Courier New', Courier, monospace;
+            background-color: rgba(0, 0, 0, 0.05);
+            padding: 2px 5px;
+            border-radius: 4px;
+            font-size: 0.9em;
+        }
+        .dark .prose code {
+            background-color: rgba(255, 255, 255, 0.08);
+        }
+        .prose ul { list-style-type: disc; margin-left: 20px; margin-bottom: 8px; }
+        .prose ol { list-style-type: decimal; margin-left: 20px; margin-bottom: 8px; }
+        .prose p { margin-bottom: 10px; line-height: 1.6; }
+    </style>
+</head>
+<body class="bg-[#f9f9f9] dark:bg-[#212121] text-[#2f2f2f] dark:text-[#ececec] font-sans h-screen flex overflow-hidden transition-colors duration-200">
+
+    <!-- SIDEBAR (Left Panel) -->
+    <div id="sidebar" class="w-[260px] bg-[#f0f0f0] dark:bg-[#171717] h-full flex flex-col justify-between p-3.5 border-r border-[#e5e5e5] dark:border-[#2f2f2f] transition-all duration-300 md:translate-x-0 -translate-x-full absolute md:relative z-20">
+        <div class="flex flex-col gap-2 overflow-hidden h-[85%]">
+            <!-- New Chat Button -->
+            <button onclick="startNewChat()" class="flex items-center justify-between px-3 py-2.5 rounded-lg border border-[#c5c5c5] dark:border-[#424242] hover:bg-[#e1e1e1] dark:hover:bg-[#212121] transition text-sm font-medium w-full text-left">
+                <span><i class="fa-solid fa-plus mr-2"></i> New chat</span>
+                <i class="fa-regular fa-pen-to-square text-xs text-[#5f5f5f] dark:text-[#b4b4b4]"></i>
+            </button>
+
+            <!-- Recent Chats Area (Dynamic) -->
+            <div class="mt-4 flex-1 flex flex-col overflow-hidden">
+                <span class="text-xs text-[#5f5f5f] dark:text-[#b4b4b4] font-semibold px-2 uppercase tracking-wider">Recent Chats</span>
+                <div id="chatsList" class="mt-2 space-y-1 overflow-y-auto flex-1 pr-1">
+                    <!-- Chats injected here by JavaScript -->
+                </div>
+            </div>
+        </div>
+
+        <!-- Sidebar Bottom Tools -->
+        <div class="border-t border-[#e5e5e5] dark:border-[#2f2f2f] pt-3 flex flex-col gap-1">
+            <!-- Theme Toggle Button -->
+            <button onclick="toggleTheme()" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-[#e1e1e1] dark:hover:bg-[#212121] text-sm transition text-left w-full">
+                <i id="themeIcon" class="fa-solid fa-moon text-[#5f5f5f] dark:text-[#b4b4b4]"></i>
+                <span id="themeText">Dark Mode</span>
+            </button>
+            <!-- Settings / API key Button -->
+            <button onclick="openModal()" class="flex items-center gap-3 px-3 py-2 rounded-lg hover:bg-[#e1e1e1] dark:hover:bg-[#212121] text-sm transition text-left w-full">
+                <i class="fa-solid fa-gear text-[#5f5f5f] dark:text-[#b4b4b4]"></i>
+                <span>Settings (API Key)</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- MAIN CHAT AREA (Right Panel) -->
+    <div class="flex-1 flex flex-col h-full relative overflow-hidden">
+        
+        <!-- Mobile & Top Header -->
+        <header class="flex items-center justify-between md:justify-center p-3 border-b border-[#e5e5e5] dark:border-[#2f2f2f] bg-[#f9f9f9] dark:bg-[#212121] transition-colors duration-200">
+            <button onclick="toggleSidebar()" class="md:hidden text-[#2f2f2f] dark:text-[#ececec] hover:text-black dark:hover:text-white p-1 text-lg">
+                <i class="fa-solid fa-bars"></i>
+            </button>
+            <h2 class="text-sm font-semibold tracking-wide flex items-center gap-2">
+                <span>ChatGPT</span> <span class="bg-[#e1e1e1] dark:bg-[#2f2f2f] text-xs px-2 py-0.5 rounded text-[#5f5f5f] dark:text-[#b4b4b4]">Gemini 2.5</span>
+            </h2>
+            <button onclick="startNewChat()" class="md:hidden text-[#2f2f2f] dark:text-[#ececec] hover:text-black dark:hover:text-white p-1 text-lg">
+                <i class="fa-solid fa-plus"></i>
+            </button>
+        </header>
+
+        <!-- Messages & Welcome Container -->
+        <div id="scrollContainer" class="flex-1 overflow-y-auto pb-32">
+            
+            <!-- ChatGPT Welcome/Home Screen -->
+            <div id="welcomeScreen" class="flex flex-col items-center justify-center min-h-[70vh] px-4 text-center">
+                <div class="w-12 h-12 rounded-full bg-black dark:bg-white text-white dark:text-black flex items-center justify-center font-bold text-xl mb-6 shadow-md">
+                    <i class="fa-solid fa-bolt text-lg"></i>
+                </div>
+                <h1 class="text-3xl font-semibold mb-8">How can I help you today?</h1>
+                
+                <!-- Suggestion Cards -->
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3 max-w-2xl w-full">
+                    <div onclick="useSuggestion('Write an HTML, CSS code for a simple calculator')" class="bg-[#ffffff] dark:bg-[#2f2f2f] hover:bg-[#f0f0f0] dark:hover:bg-[#3e3e3e] border border-[#e5e5e5] dark:border-[#424242]/30 p-4 rounded-xl cursor-pointer text-left transition group shadow-sm">
+                        <p class="text-sm font-medium group-hover:text-black dark:group-hover:text-white">Create a calculator</p>
+                        <p class="text-xs text-[#5f5f5f] dark:text-[#b4b4b4] mt-1">Write an HTML, CSS code for a simple calculator</p>
+                    </div>
+                    <div onclick="useSuggestion('Mujhe ek daily fitness schedule bana kar do')" class="bg-[#ffffff] dark:bg-[#2f2f2f] hover:bg-[#f0f0f0] dark:hover:bg-[#3e3e3e] border border-[#e5e5e5] dark:border-[#424242]/30 p-4 rounded-xl cursor-pointer text-left transition group shadow-sm">
+                        <p class="text-sm font-medium group-hover:text-black dark:group-hover:text-white">Daily fitness schedule</p>
+                        <p class="text-xs text-[#5f5f5f] dark:text-[#b4b4b4] mt-1">Mujhe ek daily fitness schedule bana kar do</p>
+                    </div>
+                    <div onclick="useSuggestion('Explain quantum computing in simple Hindi')" class="bg-[#ffffff] dark:bg-[#2f2f2f] hover:bg-[#f0f0f0] dark:hover:bg-[#3e3e3e] border border-[#e5e5e5] dark:border-[#424242]/30 p-4 rounded-xl cursor-pointer text-left transition group shadow-sm">
+                        <p class="text-sm font-medium group-hover:text-black dark:group-hover:text-white">Quantum Computing</p>
+                        <p class="text-xs text-[#5f5f5f] dark:text-[#b4b4b4] mt-1">Explain quantum computing in simple Hindi</p>
+                    </div>
+                    <div onclick="useSuggestion('Suggest 5 business ideas with low investment in India')" class="bg-[#ffffff] dark:bg-[#2f2f2f] hover:bg-[#f0f0f0] dark:hover:bg-[#3e3e3e] border border-[#e5e5e5] dark:border-[#424242]/30 p-4 rounded-xl cursor-pointer text-left transition group shadow-sm">
+                        <p class="text-sm font-medium group-hover:text-black dark:group-hover:text-white">Low-cost business ideas</p>
+                        <p class="text-xs text-[#5f5f5f] dark:text-[#b4b4b4] mt-1">Suggest 5 business ideas with low investment in India</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Messages Area -->
+            <div id="chatMessages" class="max-w-2xl mx-auto px-4 py-6 space-y-6 hidden">
+                <!-- Chat messages loaded dynamically -->
+            </div>
+        </div>
+
+        <!-- BOTTOM INPUT PANEL -->
+        <div class="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-[#f9f9f9] dark:from-[#212121] via-[#f9f9f9] dark:via-[#212121] to-transparent pt-6 pb-4">
+            <div class="max-w-2xl mx-auto px-4 flex flex-col items-center">
+                
+                <!-- Input Pill Box -->
+                <div class="w-full bg-[#ffffff] dark:bg-[#2f2f2f] border border-[#c5c5c5] dark:border-[#424242]/50 rounded-3xl flex items-end p-2 pl-4 shadow-md focus-within:border-sky-500/50 transition duration-200">
+                    
+                    <!-- Microphone -->
+                    <button id="micBtn" onclick="toggleVoiceInput()" title="Speech to Text" class="text-[#5f5f5f] dark:text-[#b4b4b4] hover:text-black dark:hover:text-[#ececec] p-2 transition mb-1">
+                        <i id="micIcon" class="fa-solid fa-microphone text-base"></i>
+                    </button>
+
+                    <!-- Textarea -->
+                    <textarea id="userInput" rows="1" placeholder="Message ChatGPT..." 
+                        class="flex-1 bg-transparent border-none text-black dark:text-[#ececec] placeholder-[#8e8e8e] focus:outline-none resize-none px-2 py-2 max-h-36 text-sm md:text-base leading-relaxed"
+                        oninput="autoResize(this)" onkeydown="handleEnter(event)"></textarea>
+
+                    <!-- Send Button -->
+                    <button onclick="sendMessage()" class="bg-black dark:bg-white text-white dark:text-black hover:opacity-80 w-8 h-8 rounded-full flex items-center justify-center transition mb-1 ml-2 shadow-sm">
+                        <i class="fa-solid fa-arrow-up text-sm"></i>
+                    </button>
+                </div>
+                
+                <p class="text-[10px] text-[#8e8e8e] mt-2 text-center">
+                    ChatGPT can make mistakes. Verify important info.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <!-- SETTINGS MODAL -->
+    <div id="settingsModal" class="fixed inset-0 bg-black/60 backdrop-blur-sm z-50 flex items-center justify-center hidden">
+        <div class="bg-[#ffffff] dark:bg-[#2f2f2f] border border-[#e5e5e5] dark:border-[#424242] rounded-xl max-w-md w-full p-6 shadow-2xl mx-4">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-base font-semibold"><i class="fa-solid fa-key mr-2 text-sky-400"></i> Settings</h3>
+                <button onclick="closeModal()" class="text-[#8e8e8e] hover:text-black dark:hover:text-white transition"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <p class="text-xs text-[#5f5f5f] dark:text-[#b4b4b4] mb-4">
+                Apni Gemini API Key yahan enter karein. Key aapke browser ke andar hi safe rahegi.
+            </p>
+
+            <div class="flex flex-col gap-3">
+                <input type="password" id="apiKeyInput" placeholder="Enter Gemini API Key..." 
+                    class="bg-[#f0f0f0] dark:bg-[#212121] text-sm border border-[#c5c5c5] dark:border-[#424242] rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-sky-500 w-full">
+                
+                <div class="flex justify-end gap-2 mt-2">
+                    <button onclick="closeModal()" class="bg-transparent hover:bg-black/5 dark:hover:bg-white/5 border border-[#c5c5c5] dark:border-[#424242] text-sm font-medium px-4 py-2 rounded-lg transition">
+                        Cancel
+                    </button>
+                    <button onclick="saveApiKey()" class="bg-black dark:bg-white text-white dark:text-black text-sm font-semibold px-5 py-2 rounded-lg transition shadow-md">
+                        Save Changes
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Chat Database variables
+        let chats = [];
+        let currentChatId = null;
+        let isRecording = false;
+        let recognition = null;
+
+        // Global variables for sequential chunked TTS
+        let speechChunks = [];
+        let currentChunkIndex = 0;
+        let currentDetectedLang = 'en-US';
+
+        // Startup Setup
+        document.addEventListener("DOMContentLoaded", () => {
+            // Load theme
+            const savedTheme = localStorage.getItem("chatgpt_theme") || "dark";
+            if (savedTheme === "light") {
+                document.documentElement.classList.remove("dark");
+                updateThemeUI(false);
+            } else {
+                document.documentElement.classList.add("dark");
+                updateThemeUI(true);
+            }
+
+            // Load Saved Chats
+            chats = JSON.parse(localStorage.getItem("chatgpt_chats")) || [];
+            currentChatId = localStorage.getItem("chatgpt_current_chat_id");
+
+            // Load API key
+            const savedKey = localStorage.getItem("gemini_api_key");
+            if (savedKey) {
+                document.getElementById("apiKeyInput").value = savedKey;
+            }
+
+            renderChatsList();
+            
+            if (currentChatId && chats.some(c => c.id === currentChatId)) {
+                loadChat(currentChatId);
+            } else {
+                startNewChat();
+            }
+
+            initSpeechRecognition();
+        });
+
+        // Theme Toggle Function
+        function toggleTheme() {
+            const isDark = document.documentElement.classList.toggle("dark");
+            localStorage.setItem("chatgpt_theme", isDark ? "dark" : "light");
+            updateThemeUI(isDark);
+        }
+
+        function updateThemeUI(isDark) {
+            const icon = document.getElementById("themeIcon");
+            const text = document.getElementById("themeText");
+            if (isDark) {
+                icon.className = "fa-solid fa-sun text-[#b4b4b4]";
+                text.innerText = "Light Mode";
+            } else {
+                icon.className = "fa-solid fa-moon text-[#5f5f5f]";
+                text.innerText = "Dark Mode";
+            }
+        }
+
+        // Toggle Sidebar for Mobile
+        function toggleSidebar() {
+            const sidebar = document.getElementById("sidebar");
+            sidebar.classList.toggle("-translate-x-full");
+        }
+
+        // Render Chats in Sidebar
+        function renderChatsList() {
+            const listContainer = document.getElementById("chatsList");
+            listContainer.innerHTML = "";
+
+            chats.slice().reverse().forEach(chat => {
+                const isActive = chat.id === currentChatId;
+                const activeClass = isActive ? "bg-[#e1e1e1] dark:bg-[#212121] font-medium" : "";
+                
+                const chatItem = document.createElement("div");
+                chatItem.className = `group flex items-center justify-between px-3 py-2 rounded-lg text-sm cursor-pointer transition ${activeClass} hover:bg-[#e1e1e1]/70 dark:hover:bg-[#212121]/70`;
+                chatItem.setAttribute("onclick", `event.stopPropagation(); loadChat('${chat.id}')`);
+
+                chatItem.innerHTML = `
+                    <div class="flex items-center gap-2.5 truncate flex-1 pr-2">
+                        <i class="fa-regular fa-message text-xs text-[#5f5f5f] dark:text-[#b4b4b4]"></i>
+                        <span class="truncate text-xs">${chat.title}</span>
+                    </div>
+                    <button onclick="event.stopPropagation(); deleteChat('${chat.id}')" class="opacity-0 group-hover:opacity-100 text-[#8e8e8e] hover:text-red-500 transition px-1">
+                        <i class="fa-solid fa-trash-can text-xs"></i>
+                    </button>
+                `;
+                listContainer.appendChild(chatItem);
+            });
+        }
+
+        // Start a New Chat Session
+        function startNewChat() {
+            currentChatId = null;
+            localStorage.removeItem("chatgpt_current_chat_id");
+            window.speechSynthesis.cancel(); // Speech stops on new chat
+            
+            document.getElementById("chatMessages").innerHTML = "";
+            document.getElementById("chatMessages").classList.add("hidden");
+            document.getElementById("welcomeScreen").classList.remove("hidden");
+            
+            // Re-render sidebar to clear active highlight
+            renderChatsList();
+            
+            // Close mobile sidebar
+            document.getElementById("sidebar").classList.add("-translate-x-full");
+        }
+
+        // Load an existing Chat
+        function loadChat(chatId) {
+            const chat = chats.find(c => c.id === chatId);
+            if (!chat) return;
+
+            window.speechSynthesis.cancel(); // Stop old speak
+
+            currentChatId = chatId;
+            localStorage.setItem("chatgpt_current_chat_id", chatId);
+
+            const welcome = document.getElementById("welcomeScreen");
+            const chatBox = document.getElementById("chatMessages");
+            
+            welcome.classList.add("hidden");
+            chatBox.classList.remove("hidden");
+            chatBox.innerHTML = "";
+
+            // Populate Messages
+            chat.messages.forEach(msg => {
+                if (msg.role === "user") {
+                    renderUserMessageInUI(msg.text);
+                } else if (msg.role === "model") {
+                    const responseDiv = renderAIMessageInUI("", "load-" + Math.random());
+                    responseDiv.innerHTML = marked.parse(msg.text);
+                    addActionButtons(responseDiv, msg.text);
+                }
+            });
+
+            renderChatsList();
+            
+            // Scroll to bottom
+            const scrollContainer = document.getElementById("scrollContainer");
+            scrollContainer.scrollTop = scrollContainer.scrollHeight;
+
+            // Close mobile sidebar
+            document.getElementById("sidebar").classList.add("-translate-x-full");
+        }
+
+        // Delete a Chat
+        function deleteChat(chatId) {
+            if (confirm("Kya aap is chat ko delete karna chahte hain?")) {
+                chats = chats.filter(c => c.id !== chatId);
+                localStorage.setItem("chatgpt_chats", JSON.stringify(chats));
+                
+                if (currentChatId === chatId) {
+                    startNewChat();
+                } else {
+                    renderChatsList();
+                }
+            }
+        }
+
+        // Use Suggestion cards
+        function useSuggestion(text) {
+            const input = document.getElementById("userInput");
+            input.value = text;
+            autoResize(input);
+            sendMessage();
+        }
+
+        // Open/Close Modal
+        function openModal() { document.getElementById("settingsModal").classList.remove("hidden"); }
+        function closeModal() { document.getElementById("settingsModal").classList.add("hidden"); }
+
+        function saveApiKey() {
+            const key = document.getElementById("apiKeyInput").value.trim();
+            if (key) {
+                localStorage.setItem("gemini_api_key", key);
+                alert("API Key successfully save ho gayi hai!");
+                closeModal();
+            } else {
+                localStorage.removeItem("gemini_api_key");
+                alert("API Key hata di gayi hai.");
+            }
+        }
+
+        // Resize Input Textarea Dynamically
+        function autoResize(textarea) {
+            textarea.style.height = 'auto';
+            textarea.style.height = textarea.scrollHeight + 'px';
+        }
+
+        function handleEnter(event) {
+            if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        }
+
+        // Speech Input (Voice to Text)
+        function initSpeechRecognition() {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (SpeechRecognition) {
+                recognition = new SpeechRecognition();
+                recognition.continuous = false;
+                recognition.interimResults = false;
+                recognition.lang = 'hi-IN'; // Default Hindi/Hinglish
+
+                recognition.onstart = () => {
+                    isRecording = true;
+                    document.getElementById("micIcon").className = "fa-solid fa-microphone text-red-500 animate-pulse";
+                };
+
+                recognition.onend = () => {
+                    isRecording = false;
+                    document.getElementById("micIcon").className = "fa-solid fa-microphone text-[#5f5f5f] dark:text-[#b4b4b4]";
+                };
+
+                recognition.onresult = (event) => {
+                    const transcript = event.results[0][0].transcript;
+                    const inputField = document.getElementById("userInput");
+                    inputField.value += transcript;
+                    autoResize(inputField);
+                };
+
+                recognition.onerror = (e) => {
+                    console.error(e);
+                    alert("Aawaz read karne me error aaya.");
+                };
+            } else {
+                document.getElementById("micBtn").style.display = "none";
+            }
+        }
+
+        function toggleVoiceInput() {
+            if (!recognition) return;
+            if (isRecording) {
+                recognition.stop();
+            } else {
+                recognition.start();
+            }
+        }
+
+        // Clean Markdown syntax from Text so Speech synthesis does not speak symbols
+        function cleanTextForSpeech(text) {
+            let clean = text;
+            // Remove code blocks
+            clean = clean.replace(/```[\s\S]*?```/g, ' ');
+            // Remove inline code ticks
+            clean = clean.replace(/`([^`]+)`/g, '$1');
+            // Remove bold/italic stars & underscores
+            clean = clean.replace(/[\*_]/g, '');
+            // Remove header hashtags
+            clean = clean.replace(/#+\s+/g, '');
+            // Remove markdown links [text](link) but keep the text
+            clean = clean.replace(/\[([^\]]+)\]\([^\)]+\)/g, '$1');
+            return clean.trim();
+        }
+
+        // Helper function to detect languages based on text script (Bengali & Hindi)
+        function detectLanguage(text) {
+            if (/[\u0980-\u09FF]/.test(text)) {
+                return 'bn-IN'; // Bengali (India)
+            } else if (/[\u0900-\u097F]/.test(text)) {
+                return 'hi-IN'; // Hindi (India)
+            }
+            return 'en-US'; // Default English
+        }
+
+        // Find the best available voice in browser for language
+        function getBestVoice(lang) {
+            const voices = window.speechSynthesis.getVoices();
+            // Try to find natural high quality voices (Google, Microsoft, etc.)
+            let bestVoice = voices.find(v => v.lang.toLowerCase() === lang.toLowerCase() && 
+                (v.name.includes('Google') || v.name.includes('Natural') || v.name.includes('Microsoft')));
+            if (!bestVoice) {
+                bestVoice = voices.find(v => v.lang.toLowerCase().startsWith(lang.split('-')[0].toLowerCase()));
+            }
+            return bestVoice;
+        }
+
+        // Sequentially speaks small chunks of text to fix browser crashing/mumbling bugs
+        function speakText(text) {
+            window.speechSynthesis.cancel(); // Cancel any ongoing speech
+            
+            const cleanedText = cleanTextForSpeech(text);
+            currentDetectedLang = detectLanguage(cleanedText);
+
+            // Split by sentence termination marks (Hindi viram, period, question, exclamation)
+            speechChunks = cleanedText.split(/[।\.!\?\n]+/).map(s => s.trim()).filter(s => s.length > 0);
+            currentChunkIndex = 0;
+
+            if (speechChunks.length === 0) return;
+
+            speakNextChunk();
+        }
+
+        function speakNextChunk() {
+            if (currentChunkIndex >= speechChunks.length) return;
+
+            const utterance = new SpeechSynthesisUtterance(speechChunks[currentChunkIndex]);
+            utterance.lang = currentDetectedLang;
+
+            const bestVoice = getBestVoice(currentDetectedLang);
+            if (bestVoice) {
+                utterance.voice = bestVoice;
+            }
+
+            utterance.onend = () => {
+                currentChunkIndex++;
+                speakNextChunk();
+            };
+
+            utterance.onerror = (e) => {
+                console.error("Speech chunk error:", e);
+                currentChunkIndex++;
+                speakNextChunk();
+            };
+
+            window.speechSynthesis.speak(utterance);
+        }
+
+        // Copy Text
+        function copyToClipboard(text, btn) {
+            navigator.clipboard.writeText(text).then(() => {
+                const originalHTML = btn.innerHTML;
+                btn.innerHTML = `<i class="fa-solid fa-check text-green-400"></i> Done`;
+                setTimeout(() => { btn.innerHTML = originalHTML; }, 1500);
+            });
+        }
+
+        // Typewriter Response Animation
+        function typeTextEffect(element, text, callback) {
+            let index = 0;
+            element.innerHTML = "";
+            const step = text.length > 500 ? 5 : (text.length > 200 ? 3 : 1);
+
+            function type() {
+                if (index < text.length) {
+                    index += step;
+                    if (index > text.length) index = text.length;
+                    element.innerHTML = marked.parse(text.substring(0, index));
+                    document.getElementById("scrollContainer").scrollTop = document.getElementById("scrollContainer").scrollHeight;
+                    requestAnimationFrame(type);
+                } else {
+                    element.innerHTML = marked.parse(text); // Full final render
+                    if (callback) callback();
+                }
+            }
+            requestAnimationFrame(type);
+        }
+
+        // Send Message & Connect Gemini API
+        async function sendMessage() {
+            const apiKey = localStorage.getItem("gemini_api_key");
+            if (!apiKey) {
+                alert("Pehle Settings me jakar apni Gemini API Key daalein!");
+                openModal();
+                return;
+            }
+
+            const inputField = document.getElementById("userInput");
+            const userText = inputField.value.trim();
+
+            if (!userText) return;
+
+            // Stop any speaking audio when user enters new prompt
+            window.speechSynthesis.cancel();
+
+            // Show chat section
+            document.getElementById("welcomeScreen").classList.add("hidden");
+            const chatBox = document.getElementById("chatMessages");
+            chatBox.classList.remove("hidden");
+
+            // User UI Message update
+            renderUserMessageInUI(userText);
+            inputField.value = "";
+            inputField.style.height = 'auto'; // reset textbox height
+
+            // Load / Setup current chat structure
+            let isNewChatSession = false;
+            if (!currentChatId) {
+                isNewChatSession = true;
+                currentChatId = "chat-" + Date.now();
+                localStorage.setItem("chatgpt_current_chat_id", currentChatId);
+                
+                // Auto-create chat session title (Limit 26 chars)
+                const autoTitle = userText.length > 26 ? userText.substring(0, 24) + "..." : userText;
+                chats.push({
+                    id: currentChatId,
+                    title: autoTitle,
+                    messages: []
+                });
+            }
+
+            const activeChat = chats.find(c => c.id === currentChatId);
+            activeChat.messages.push({ role: "user", text: userText });
+
+            // Render Loader Block for AI
+            const loadingId = "load-" + Date.now();
+            const responseDiv = renderAIMessageInUI("Thinking...", loadingId);
+
+            try {
+                // Alternating Gemini Memory Body Structure (Alternating User vs Model)
+                const contents = activeChat.messages.map(m => ({
+                    role: m.role,
+                    parts: [{ text: m.text }]
+                }));
+
+                // API Fetch with natural Indian languages instructions (Gemini 2.5 Flash used)
+                const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${apiKey}`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ 
+                        contents: contents,
+                        systemInstruction: {
+                            parts: [{
+                                text: "You are a professional AI Assistant fluent in Hindi, Bengali, Hinglish, and English. When communicating in Hindi or Bengali, use highly natural, grammatically correct phrasing that sounds like a native human, avoiding rigid, robotic, literal, or mechanical translations. Maintain correct syntax and respectful local vocabulary."
+                            }]
+                        }
+                    })
+                });
+
+                const data = await response.json();
+
+                // Detailed Error & Blocked response checks
+                if (data.error) {
+                    responseDiv.innerText = `API Error: ${data.error.message} (Status: ${data.error.status})`;
+                } else if (data.candidates && data.candidates[0] && data.candidates[0].finishReason === "SAFETY") {
+                    responseDiv.innerText = "Error: This query or content was blocked by Google Safety Filters.";
+                } else if (data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0].text) {
+                    const aiRawResponse = data.candidates[0].content.parts[0].text;
+                    
+                    // Save response to memory database
+                    activeChat.messages.push({ role: "model", text: aiRawResponse });
+                    localStorage.setItem("chatgpt_chats", JSON.stringify(chats));
+
+                    // Show response with Typewriter Streaming Effect
+                    typeTextEffect(responseDiv, aiRawResponse, () => {
+                        addActionButtons(responseDiv, aiRawResponse);
+                    });
+
+                } else {
+                    responseDiv.innerText = "Error: Invalid Response format from API. Please verify your prompt.";
+                    console.log("Unexpected data structure:", data);
+                }
+
+            } catch (error) {
+                console.error("Error:", error);
+                responseDiv.innerText = "Error: Connections issue or invalid API Key settings.";
+            }
+
+            // Save state to localStorage & render
+            localStorage.setItem("chatgpt_chats", JSON.stringify(chats));
+            renderChatsList();
+        }
+
+        function renderUserMessageInUI(text) {
+            const chatMessages = document.getElementById("chatMessages");
+            const msgBlock = document.createElement("div");
+            msgBlock.className = "flex flex-col items-end gap-1 max-w-[85%] ml-auto";
+            msgBlock.innerHTML = `
+                <div class="text-[10px] text-[#5f5f5f] dark:text-[#b4b4b4] font-medium mr-1">You</div>
+                <div class="bg-[#ffffff] dark:bg-[#2f2f2f] text-black dark:text-[#ececec] rounded-2xl px-4 py-2.5 text-sm md:text-base leading-relaxed break-words shadow-sm border border-[#e5e5e5] dark:border-transparent">
+                    ${text.replace(/\n/g, '<br>')}
+                </div>
+            `;
+            chatMessages.appendChild(msgBlock);
+            const scrollContainer = document.getElementById("scrollContainer");
+            scrollContainer.scrollTop = scrollContainer.scrollHeight;
+        }
+
+        function renderAIMessageInUI(initialText, id) {
+            const chatMessages = document.getElementById("chatMessages");
+            const msgBlock = document.createElement("div");
+            msgBlock.className = "flex flex-col gap-1 max-w-[85%] mr-auto";
+            msgBlock.innerHTML = `
+                <div class="flex items-center gap-1.5 text-[10px] text-[#5f5f5f] dark:text-[#b4b4b4] font-medium ml-1">
+                    <span class="w-4 h-4 rounded-full bg-black dark:bg-white text-white dark:text-black flex items-center justify-center font-bold text-[9px]">G</span>
+                    <span>Gemini AI</span>
+                </div>
+                <div class="bg-transparent text-black dark:text-[#ececec] rounded-2xl py-1 text-sm md:text-base prose" id="${id}">
+                    ${initialText}
+                </div>
+            `;
+            chatMessages.appendChild(msgBlock);
+            const scrollContainer = document.getElementById("scrollContainer");
+            scrollContainer.scrollTop = scrollContainer.scrollHeight;
+            return document.getElementById(id);
+        }
+
+        function addActionButtons(container, rawText) {
+            const btnWrapper = document.createElement("div");
+            btnWrapper.className = "flex gap-4 mt-4 pt-2 border-t border-[#e5e5e5] dark:border-[#2f2f2f] justify-start text-xs text-[#5f5f5f] dark:text-[#b4b4b4]";
+            
+            // Voice Synthesis
+            const speakBtn = document.createElement("button");
+            speakBtn.className = "hover:text-black dark:hover:text-[#ececec] transition flex items-center gap-1";
+            speakBtn.innerHTML = `<i class="fa-solid fa-volume-high"></i> Listen`;
+            speakBtn.onclick = () => speakText(rawText);
+
+            // Copy Action
+            const copyBtn = document.createElement("button");
+            copyBtn.className = "hover:text-black dark:hover:text-[#ececec] transition flex items-center gap-1";
+            copyBtn.innerHTML = `<i class="fa-solid fa-copy"></i> Copy`;
+            copyBtn.onclick = () => copyToClipboard(rawText, copyBtn);
+
+            btnWrapper.appendChild(speakBtn);
+            btnWrapper.appendChild(copyBtn);
+            container.appendChild(btnWrapper);
+        }
+    </script>
+</body>
+</html>
